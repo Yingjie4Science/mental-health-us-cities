@@ -35,9 +35,11 @@ invest-cities-mental-health/
 3. **R.** Open `invest-cities-mental-health.Rproj`. Each Rmd starts with
    `source(here::here("code", "_dir_packages.R"))`, so it can be knitted from any
    folder; outputs go to `data/derived/` and `results/figures/`.
+   Run `check_invariants(d, gdp)` on every result table: cases must not exceed population
+   or baseline cases, and city savings and cost must not exceed city GDP.
 4. **Model run.** All current results use one run, set in `code/_dir_packages.R`
    (`run_name`, `run_stamp`, `run_suffix`). Change those lines to switch runs.
-5. **Order.** `00*` study area and SVI → `04` health baseline → `05` cost of depression
+5. **Order.** `00*` study area and SVI → `04` health baseline → `05` cost of depression → `06` city GDP (for sanity checks)
    → `10*` model results → `11` city/ecoregion/equity summaries → `12` prevalence maps
    → `13` scenario comparison.
 

@@ -12,6 +12,8 @@ finds the drive through the `INVEST_SHARED_DRIVE` environment variable (see
 | `derived/` | Tables computed from model outputs (city/ecoregion summaries, SVI-merged tract table, equity tables, `city_depression_*`). File names end in the run date (`_YYYYMMDD`). | `code/11-…Rmd`, `code/12-…R/.Rmd`, `code/13-…Rmd` (via `dir.desc`) |
 | `derived/knit_from_code_dir_20260703/` | Old copies written when an Rmd was knitted from inside `code/` (before paths were fixed). They differ from the same-named files in `derived/`; kept for reference only. | — |
 | `external/` | Material from collaborators (e.g. screenshots of city greening targets). | — |
+| `external/bea_county_gdp/` | BEA CAGDP1 county GDP, 2001–2025 (https://apps.bea.gov/regional/zip/CAGDP1.zip, downloaded 2026-12-12). | — |
+| `derived/city_gdp_2024.csv` | City GDP: county GDP per capita × tract population, summed to the city; used by `check_invariants()`. | `code/06-city-gdp.R` |
 
 ## Inputs on the shared drive (`$INVEST_SHARED_DRIVE/invest-health/`)
 

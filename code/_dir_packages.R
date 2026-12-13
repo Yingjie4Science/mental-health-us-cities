@@ -44,6 +44,39 @@ run_file <- function(pp, version = "V1", gam = "a") {
                     tolower(version), pp, gam, run_stamp, run_suffix))
 }
 
+## ---- Sanity checks: run on every result table before reporting -------------
+## Must always hold:
+##   1. preventable cases <= population, and <= baseline cases (pop x prevalence),
+##      for every tract and every city;
+##   2. a city's health-cost savings and implementation cost <= its GDP
+##      (pass `gdp`, a data frame with columns city, gdp_usd).
+## Also counts tracts that appear in more than one city (double-counting risk).
+check_invariants <- function(d, gdp = NULL, tol = 1e-6) {
+  d$base_cases <- d$tract_pop_with_risk * d$pop_weighted_prevalence
+  bad_tract <- d[which((d$pd_cases > d$tract_pop_worldpop + tol) |
+                       (d$pd_cases > d$base_cases + tol) |
+                       (is.na(d$base_cases) & d$pd_cases > 0)), ]
+  city <- dplyr::summarise(dplyr::group_by(d, city),
+    cases = sum(pd_cases, na.rm = TRUE), pop = sum(tract_pop_worldpop, na.rm = TRUE),
+    base = sum(base_cases, na.rm = TRUE),
+    savings = sum(health_cost_savings_usd, na.rm = TRUE),
+    cost = sum(total_cost_usd, na.rm = TRUE))
+  bad_city <- city[which(city$cases > city$pop | city$cases > city$base), ]
+  bad_gdp <- NULL
+  if (!is.null(gdp)) {
+    city <- dplyr::left_join(city, gdp, by = "city")
+    bad_gdp <- city[which(city$savings > city$gdp_usd | city$cost > city$gdp_usd), ]
+  }
+  n_dup <- sum(duplicated(d$GEOID))
+  message(sprintf(paste0("check_invariants: %d tracts with cases > population or baseline; ",
+                         "%d cities with cases > population or baseline; %s; ",
+                         "%d tract IDs in more than one city. Max city cases = %.2f%% of population."),
+    nrow(bad_tract), nrow(bad_city),
+    if (is.null(gdp)) "GDP check skipped (no gdp table)" else sprintf("%d cities above GDP", nrow(bad_gdp)),
+    n_dup, 100 * max(city$cases / city$pop, na.rm = TRUE)))
+  invisible(list(tracts = bad_tract, cities = bad_city, gdp = bad_gdp, n_dup_geoid = n_dup))
+}
+
 ## ---- Packages -----------------------------------------------------------------
 library(readr)
 library(dplyr)
