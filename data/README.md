@@ -24,4 +24,12 @@ finds the drive through the `INVEST_SHARED_DRIVE` environment variable (see
 | `data/0_input_data/risk/` | CDC PLACES depression prevalence (`prevalence_rate_usa_2021.shp`). |
 | `data/SVI_2022_US_processed/` | CDC/ATSDR SVI 2022, tract level. |
 
+## Study-city roster (Python)
+
+Python scripts get the 73 study cities (GEOID, name, state) from
+`code/_study_cities.py`. It uses, in order: a CSV named in `INVEST_STUDY_CITIES`;
+the local, git-ignored `docs/tasks/study_cities_73.csv`; or, from a fresh checkout,
+the cities in the current model run minus four excluded Florida places, with names
+from `shp/places_in_or_touching_metros_487.shp`. All three give the same 73 cities.
+
 Final, citable tables go to `../results/tables/` (tracked in git), not here.
