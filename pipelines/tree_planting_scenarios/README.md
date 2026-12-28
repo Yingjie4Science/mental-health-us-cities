@@ -18,6 +18,8 @@ minute. Rasters are not processed and the GAMs are not refitted (see [Data](#dat
 
 ## Quick start
 
+New here? Start with the step-by-step [USER_GUIDE.md](USER_GUIDE.md).
+
 ```bash
 pip install -r requirements.txt
 python -m treeplant.run --config configs/default.json --out outputs/my_first_run

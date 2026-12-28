@@ -63,7 +63,7 @@ pip install -r requirements.txt
 python -m treeplant.run --config configs/default.json --out outputs/my_run
 ```
 
-See `pipelines/tree_planting_scenarios/README.md`.
+See `pipelines/tree_planting_scenarios/USER_GUIDE.md` for a step-by-step guide and `pipelines/tree_planting_scenarios/README.md` for the method and all options.
 
 ## Urban Greening Targets (CLI Pipeline)
 
