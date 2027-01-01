@@ -1,0 +1,77 @@
+{
+  "data_dir": "${INVEST_SHARED_DRIVE}/invest-health/City500/TreePlanting_ScenarioTool_Data_20261227",
+  "output_dir": "docs/tasks/coordination/TPpop/pilot5_final",
+  "runs": [
+    "study77"
+  ],
+  "targets_pp": [
+    5
+  ],
+  "gam_versions": [
+    "a",
+    "b"
+  ],
+  "tcc_cap": true,
+  "min_tracts": 5,
+  "write_tract_files": true,
+  "strategies": [
+    "lowtcc",
+    "svi_high",
+    "lowcost"
+  ],
+  "conversions": {
+    "V1": {
+      "cost_per_m2": {
+        "71": 13.7,
+        "21": 13.7,
+        "52": 15.9,
+        "81": 16.1,
+        "82": 21.8,
+        "31": 27.9
+      },
+      "priority": "cost"
+    },
+    "V2": {
+      "cost_per_m2": {
+        "71": 13.7,
+        "21": 13.7,
+        "52": 15.9,
+        "81": 16.1,
+        "82": 21.8,
+        "31": 27.9,
+        "22": 41.1
+      },
+      "priority": "cost"
+    }
+  },
+  "land_levels": [
+    "A0",
+    "A-fill",
+    "A-0.25",
+    "A-0.5",
+    "A-0.75",
+    "A1"
+  ],
+  "siting_rules": [
+    "uniform",
+    "LowFirst",
+    "floor",
+    "SVI-first"
+  ],
+  "rules": {
+    "addon": "data/derived/treeplant_tract_addon.csv",
+    "percentile": 99,
+    "gain_cap_pp": 15,
+    "exclusion_basis": "in_city",
+    "apply_exclusions": true,
+    "use_desert_classes": true,
+    "exclude_zero_response_cost": true,
+    "health_population": "adults",
+    "prevalence_source": "places2024",
+    "independent_code": "code/29a-e2-lp-preview.py",
+    "gdp": "data/derived/city_gdp_2024.csv",
+    "city_output": "data/derived/treeplant_pilot5_city.csv"
+  },
+  "expected_cities": 73,
+  "expected_rows": 14424
+}

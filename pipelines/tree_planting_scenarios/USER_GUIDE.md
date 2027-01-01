@@ -213,3 +213,89 @@ compares every tract with the original pipeline's results on the shared drive.
 `tools/build_inputs.py` recreates the bundle from the rasters and GAM outputs of the full pipeline. You
 only need it when the upstream data changes (new NLCD year, refitted GAMs, new prevalence layer). It needs
 the full pipeline code and rasters, so most users can skip it.
+
+## Opt-in land access and siting rules
+
+The `rules` object activates the new path; absence keeps the original path. Paths
+are interpreted relative to the working directory (use the project root).
+`rules.addon` names a local CSV with unique string `city` and `GEOID` keys. Build
+it with `tools/build_tract_addon.py`; consult its command-line help for arguments.
+First build the block shares with `conda run -n invest python -I code/00e-block-pop-share.py` from the main checkout. The add-on builder reads shared inputs normally, including cloud-only files. It uses the frozen baseline in `docs/tasks/coordination/TPpop/before/` for comparison columns.
+
+| Option | Default and meaning |
+|---|---|
+| `targets_pp` | One canopy target per pilot run, in percentage points |
+| `expected_cities`, `expected_rows` | Required input dimensions (73 and 14,424 for this pilot) |
+| `land_levels` (top level) | Pilot: A0, A-fill, A-0.25, A-0.5, A-0.75, A1 |
+| `siting_rules` (top level) | uniform, LowFirst, floor, SVI-first |
+| `rules.percentile` | 99, unweighted linear percentile across all city rows; null disables this ceiling |
+| `rules.gain_cap_pp` | 15 pp; null disables the gain cap |
+| `rules.open_classes` | 21 Developed Open Space, 31 Barren Land, 52 Shrub/Scrub, 71 Grassland/Herbaceous |
+| `rules.use_desert_classes` | true: desert cities use only 21 and 31 |
+| `rules.desert_open_classes` | [21,31] |
+| `rules.city_open_classes` | Optional mapping of city GEOID to allowed open class codes |
+| `rules.apply_exclusions` | true |
+| `rules.exclusion_basis` | `in_city` (provisional); alternative `whole_tract` |
+| `rules.min_population`, `rules.min_special_population` | 50 and 500, strict population thresholds; special tract code 9800–9899 |
+| `rules.within_tract_rule` | `open_first`; `proportional` and `cheapest` for sensitivity/bridge |
+| `rules.exclude_zero_response_cost` | true (provisional): charge only where raw delta NDVI > 0; always report all planting cost |
+| `rules.health_population` | `adults`; `legacy` is available for the bridge |
+| `rules.prevalence_source` | `places2024`; `legacy` is available for the bridge |
+| `rules.legacy_gam_cap` | false; original downstream GAM cap for the bridge only |
+| `rules.independent_code` | Optional path to the existing E2 allocation script for pilot checks |
+| `rules.gdp`, `rules.city_output` | Optional local GDP check and city-output CSV paths |
+
+All tracts remain in the city area denominator, including excluded rows. Q is the
+lesser of the configured target converted to area and available headroom. A-fill first uses open-land
+headroom, then only the residual target over the added class-22 headroom; floor
+raising resumes from updated canopy. Rank ties use GEOID ascending, missing SVI
+last. Open planting splits proportionally over the city's allowed net class areas;
+class 22 Developed Low Intensity is used only after open room. V2 unit costs remain
+unchanged. Missing PLACES prevalence gives NA cases and a reason, including rows
+with no planting. City case totals sum available cases; `cases_missing` reports
+the unavailable rows. These totals therefore do not impute missing outcomes.
+
+### Score an external allocation
+
+```bash
+PYTHONPATH=.claude/worktrees/treeplant-rules/pipelines/tree_planting_scenarios \
+  python -m treeplant.pilot --config .claude/worktrees/treeplant-rules/pipelines/tree_planting_scenarios/configs/pilot_5pp.json \
+  --allocation path/to/allocation.csv --land-level A1 --out path/to/new-output
+```
+
+Input columns: `city,GEOID,add_open_pp,add_22_pp`, or individual
+`add_21_pp,add_31_pp,add_52_pp,add_71_pp,add_22_pp`. Sparse tables are allowed:
+missing known rows mean zero planting. Unknown/duplicate keys, negative or
+nonfinite increments, class room or total headroom violations and planting in
+excluded tracts raise errors. Per-class input supports within-tract sensitivities.
+A full pilot input covers exactly 14,424 known city–tract rows through the add-on;
+tract rows belonging to two cities retain both city keys.
+
+### Missing local population inputs
+
+The add-on applies the 2020 block share of all residents to the ACS total
+and the block share of adults to ACS adults, then caps the resulting adult count at the in-city total and flags affected rows in `adult_pop_capped`. A zero Census denominator with a
+positive ACS control uses the stored area fraction for that age group. A zero
+in-city numerator with a positive denominator retains zero. The table preserves
+the former method and share for comparison. The strict pilot writes
+`input_coverage.csv` and requires complete population data in every city.
+
+To finish checks on available cities, explicitly pass `--allow-partial` to
+`treeplant.pilot`, with a separate empty output directory. This drops entire cities
+with missing shares, retains all rows of the remaining cities and labels the
+preview in its log. Its files have fewer than 14,424 rows per allocation and its
+totals describe only the reported cities. It never writes the canonical
+`rules.city_output`. This preview cannot satisfy the full-pilot completion gate.
+
+`tools/check_allocations.py --config CONFIG --basis whole_tract --out OUTPUT.csv`
+can compare all cities' allocation algorithms without population shares, using
+the explicitly supported whole-tract exclusion basis. It performs no health
+scoring and is a numerical check; it does not resolve missing in-city exclusions
+or substitute for the main pilot. `tools/summarize_pilot.py --pilot-dir OUTPUT`
+creates case/cost tables, a sequential bridge and the Denver check from completed
+full or explicitly partial outputs. Partial dictionaries stay beside partial data.
+
+If age-specific ACS scaling yields more adults than residents, strict validation
+records the affected keys in `invalid_population.csv`. The other checks and
+scenario comparisons finish in `diagnostic_only/`; the run exits with an error
+and preserves the last accepted city table.

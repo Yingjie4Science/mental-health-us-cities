@@ -199,3 +199,29 @@ The tool will not write into an output folder that already has files in it.
 
 Python 3.10+ with the packages in `requirements.txt`. The GAMs were saved with pygam 0.10.1, numpy 2.2 and
 scipy 1.15. Use the same versions (or close ones) so the models load and predict identically.
+
+## Decided planting rules (opt in)
+
+`configs/pilot_5pp.json` enables the rules through its `rules` object. Without that
+object the legacy path, default config and numerical behavior are unchanged.
+Run from the project root, using the existing environment with pygam 0.10.1:
+
+```bash
+PYTHONPATH=.claude/worktrees/treeplant-rules/pipelines/tree_planting_scenarios \
+  python -m treeplant.run --config .claude/worktrees/treeplant-rules/pipelines/tree_planting_scenarios/configs/pilot_5pp.json
+```
+
+The pilot reads a local, keyed tract add-on, uses the single magnitude in `targets_pp` and checks `expected_cities` and `expected_rows`, and
+writes separate compressed tract results for six land levels, four siting rules
+and GAM a/b. The supplied pilot requests +5 pp across 73 cities. ACS total and adult populations use separate 2020 Census block shares, with in-city adults capped at the in-city total. The shared input bundle is read-only. It also writes city totals,
+allocation checks against the independent E2 functions and a sequential bridge.
+The main response updates the net developed-land features, as in the original
+tool. `delta_ndvi_tcc_only` and `pd_cases_tcc_only` hold those features at baseline
+and are diagnostic outputs. See USER_GUIDE for options and external scoring.
+
+Tests (synthetic inputs and the METHODS four-tract worked example):
+
+```bash
+PYTHONPATH=.claude/worktrees/treeplant-rules/pipelines/tree_planting_scenarios \
+  python -m unittest discover -s .claude/worktrees/treeplant-rules/pipelines/tree_planting_scenarios/tests -v
+```

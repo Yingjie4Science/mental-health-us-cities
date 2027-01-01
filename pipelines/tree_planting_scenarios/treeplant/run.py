@@ -119,6 +119,10 @@ def main():
     ap.add_argument('--cities', nargs='*', help='only these city / unit ids (for quick tests)')
     a = ap.parse_args()
     cfg = load_config(a.config, a.data_dir, a.out)
+    if cfg.get('rules'):
+        from .pilot import run
+        run(cfg)
+        return
     out = cfg['output_dir']
     if os.path.exists(out) and os.listdir(out):
         raise SystemExit(f"output folder exists and is not empty, choose another: {out}")
