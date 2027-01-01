@@ -14,7 +14,7 @@ depression in 73 US cities. You check work you did not do.
   street verges) opens by land-access level. 81/82/90/95 are not plantable (SI upper bound
   only). In the 10 desert-ecoregion cities (EPA Level I North American Deserts) 52/71 are not
   plantable. Per-tract cap = min(baseline + plantable land, city 99th-percentile canopy,
-  baseline + 15 pp). Decisions and reasons: `docs/manuscript/METHODS_scenario_design.md` §1, §3.
+  baseline + 15 pp). Decisions and reasons: `docs/design/scenario_design.md` §1, §3.
 - The model is static "at maturity"; delivery horizon and mortality are handled in §4 of the same file.
 
 ## What to check

@@ -10,9 +10,9 @@ any numbers.
 
 ## Rules
 
-- Write only what the decision records support: `docs/manuscript/METHODS_scenario_design.md`
-  (decision table, §3), `docs/manuscript/MANUSCRIPT_methods.md` (decisions M1–M10),
-  `docs/reviews/greening-scenarios/DECISIONS_greening_scenarios_zh.md`. If the brief asks for
+- Write only what the decision records support: `docs/design/scenario_design.md`
+  (decision table, §3), `docs/design/analysis_plan.md` (decisions M1–M10),
+  `docs/DECISIONS.md`. If the brief asks for
   something these do not settle, write it as an open question, not as a decision.
 - Every number comes from a named file (report, derived table or result file). Say which in a
   comment or footnote. Never round a number into a different claim.

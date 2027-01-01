@@ -12,7 +12,7 @@ task with named outputs. Do that task only.
 ## How to work
 
 - Read the brief, then the files it names. The scenario design is in
-  `docs/manuscript/METHODS_scenario_design.md` (Chinese summary: `docs/manuscript/SCENARIOS_brief_zh.md`).
+  `docs/design/scenario_design.md` (Chinese summary: `docs/design/scenario_brief_zh.md`).
   Data rules and keys are in `docs/tasks/CODEX_00_overview.md` ("Keys and inputs",
   "Where things go", "Integrity rules"); they apply to you as well.
 - Model outputs live on the shared drive. Its root is `INVEST_SHARED_DRIVE` in `.Renviron`

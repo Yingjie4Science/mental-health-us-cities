@@ -19,13 +19,15 @@ figs/
 results/figures/
 processing/
 
-# unpublished manuscript drafts and AI reviews: keep out of this public repo
-docs/manuscript/
-docs/reviews/
-# unpublished research plans and data-task prompts
-docs/tasks/
-# internal pipeline notes (names collaborators); remove this line to start tracking
-docs/methods/METHODS_scenarios.md
+# docs/ is internal by default: drafts, decisions, task briefs, reviews, run logs
+# and collaborator correspondence stay out of this public repo. Track a file here
+# only after checking it names no private person and contains no personal path.
+docs/*
+!docs/images/
+!docs/design/
+docs/design/*
+!docs/design/scenario_design.md
+!docs/design/study_sample.md
 
 # OS / editor files
 .DS_Store
