@@ -59,7 +59,7 @@ Main columns of `tracts.csv`:
 |---|---|
 | `city`, `GEOID`, `tract_order` | city / unit id, census tract id, original tract order in the city |
 | `current_tcc` | current tree canopy cover, % (forest classes 41/42/43 count as 100%) |
-| `total_area_m2` | tract land area with valid NLCD pixels (30 m pixels × 900 m²) |
+| `total_area_m2` | tract area with valid NLCD pixels (30 m pixels × 900 m²), including NLCD 11 (open water) |
 | `dev_*_net_pct`, `elevation` | other GAM features (developed open/low/medium/high %, elevation) |
 | `net_m2_<code>` | plantable area of NLCD class `<code>`: Σ over its pixels of (1 − TCC/100) × 900 m² |
 | `pct_nlcd<code>` | share of the tract in NLCD class `<code>`, % |
@@ -216,7 +216,9 @@ The pilot reads a local, keyed tract add-on, uses the single magnitude in `targe
 writes separate compressed tract results for each land level in `land_levels`, four siting rules
 and GAM a/b. The default levels are A0, A-fill, A-0.25 and A1: A-0.5 and A-0.75 were dropped on
 2027-01-01 and A-0.25 is on hold as a possible SI item (project decision L1a). The code still accepts
-A-0.5 and A-0.75 if listed; the formal +5 pp run of 2026-12-30 included them. The supplied pilot requests +5 pp across 73 cities. ACS total and adult populations use separate 2020 Census block shares, with in-city adults capped at the in-city total. The shared input bundle is read-only. It also writes city totals,
+A-0.5 and A-0.75 if listed; the formal +5 pp run of 2026-12-30 included them. That formal run's city table
+is `data/derived/treeplant_pilot5_city.csv` (6 levels, 48 combinations); the default config now writes
+`data/derived/treeplant_pilot5_city_L1a.csv` instead, so a rerun with `--out` cannot overwrite it. The supplied pilot requests +5 pp across 73 cities. ACS total and adult populations use separate 2020 Census block shares, with in-city adults capped at the in-city total. The shared input bundle is read-only. It also writes city totals,
 allocation checks against the independent E2 functions and a sequential bridge.
 The main response updates the net developed-land features, as in the original
 tool. `delta_ndvi_tcc_only` and `pd_cases_tcc_only` hold those features at baseline
@@ -228,7 +230,7 @@ Two rule details that the scenario design text leaves open:
   (each tract counts once, whatever its area) and is taken over all of the city's tract rows, including
   tracts excluded from planting by the population thresholds (`np.percentile`, linear method).
 - **City target area.** The target is `targets_pp` / 100 times the whole city tract area
-  (`total_area_m2` summed over all of the city's tract rows, including excluded tracts and open water).
+  (`total_area_m2` summed over all of the city's tract rows, including excluded tracts and NLCD 11 (open water)).
   Planting goes only into tracts with headroom, so excluded tracts count toward the area but get no canopy.
 
 Tests (synthetic inputs and the METHODS four-tract worked example):

@@ -69,7 +69,7 @@
     "prevalence_source": "places2024",
     "independent_code": "code/29a-e2-lp-preview.py",
     "gdp": "data/derived/city_gdp_2024.csv",
-    "city_output": "data/derived/treeplant_pilot5_city.csv"
+    "city_output": "data/derived/treeplant_pilot5_city_L1a.csv"
   },
   "expected_cities": 73,
   "expected_rows": 14424

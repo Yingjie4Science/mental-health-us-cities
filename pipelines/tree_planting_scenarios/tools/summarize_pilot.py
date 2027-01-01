@@ -18,6 +18,7 @@ def markdown(df):
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--pilot-dir',default=str(OUT/'pilot5'))
+    parser.add_argument('--dictionary',help='where to write the city dictionary; default <pilot-dir>/city_summary.md')
     args=parser.parse_args()
     p=Path(args.pilot_dir)
     city=pd.read_csv(p/'city_summary.csv',dtype={'city':str})
@@ -51,9 +52,11 @@ def main():
     assert denver[1]['airport_delta_tcc']==0 and denver[1]['airport_cost_usd']==0 and denver[1]['city_cases']>0
     short=city[(city.gam_version=='a')&(city.arm=='LowFirst')&(city.shortfall_pp>1e-8)][['land_level','city','achieved_pp','shortfall_pp']]
     short.to_csv(p/'city_shortfalls.csv',index=False)
+    levels=list(dict.fromkeys(city.land_level))
+    combos=city.groupby(['land_level','arm','gam_version']).ngroups
     definitions={
         'city':('string','Census place GEOID','2020 city key, zero padded'),
-        'land_level':('string','category','A0, A-fill, A-0.25/0.5/0.75 or A1'),
+        'land_level':('string','category',', '.join(levels)),
         'arm':('string','category','uniform, LowFirst, floor or SVI-first'),
         'gam_version':('string','category','Fitted GAM a or b'),
         'target_pp':('float','pp','Requested city canopy increase'),
@@ -76,14 +79,15 @@ def main():
         'gdp_usd':('float','USD','Existing 2024 city GDP estimate in dollars'),
     }
     n=city.city.nunique()
-    dictionary=['# City summary dictionary','', f'One row per city × land level × arm × GAM; {n} × 6 × 4 × 2 = {len(city):,} rows. Coverage: {n}/73 cities. Missing case estimates remain missing in tract outputs; city totals sum available values and report cases_missing. Sources: local treeplant input bundle and models; tract add-on dictionary; V2 default unit costs; city_gdp_2024.csv (USD). Accessed 2026-12-28.','', '| Column | Type | Unit | Definition/source |','|---|---|---|---|']
+    dictionary=['# City summary dictionary','', f'One row per city × land level × arm × GAM; {n} × {len(levels)} × {city.arm.nunique()} × {city.gam_version.nunique()} = {len(city):,} rows. Coverage: {n}/73 cities. Missing case estimates remain missing in tract outputs; city totals sum available values and report cases_missing. Sources: local treeplant input bundle and models; tract add-on dictionary; V2 default unit costs; city_gdp_2024.csv (USD). Accessed 2026-12-28.','', '| Column | Type | Unit | Definition/source |','|---|---|---|---|']
     for col in city:
         typ,unit,desc=definitions[col]
         dictionary.append(f'| {col} | {typ} | {unit} | {desc} |')
-    destination=Path('data/derived/treeplant_pilot5_city.md') if n==73 else p/'city_summary.md'
+    # Never overwrite the formal dictionary by default; pass --dictionary to choose the file.
+    destination=Path(args.dictionary) if args.dictionary else p/'city_summary.md'
     destination.write_text('\n'.join(dictionary)+'\n')
     end=subprocess.check_output(['date','-Iseconds'],text=True).strip()
-    facts=['# +5 pp pilot result tables',f'Generated from completed outputs at {end}; coverage {n}/73 cities. These are partial-city totals when coverage is below73.','', '## All 48 allocation × GAM totals',markdown(totals), '', '## Sequential bridge', 'Order changes the split. Extra within-tract and zero-response-cost stages keep those changes visible. Old V1 uses its original population/prevalence mixture; adults stage rescales that mixture to calibrated adults. Original stored cases/cost are rounded; new stages retain full precision.',markdown(bt),'','## Denver',markdown(pd.DataFrame(denver)),'','## Land-limited city rows', markdown(short),'','## Allocation checks',f'Rows: {len(checks)}; max area error pp*m²: {checks.area_error_pp_m2.max():.12g}; independent A0/A1 comparisons: {checks.independent_max_pp.notna().sum()}; max independent tract increment difference pp: {checks.independent_max_pp.max():.12g}.']
+    facts=['# +5 pp pilot result tables',f'Generated from completed outputs at {end}; coverage {n}/73 cities. These are partial-city totals when coverage is below73.','', f'## All {combos} allocation × GAM totals',markdown(totals), '', '## Sequential bridge', 'Order changes the split. Extra within-tract and zero-response-cost stages keep those changes visible. Old V1 uses its original population/prevalence mixture; adults stage rescales that mixture to calibrated adults. Original stored cases/cost are rounded; new stages retain full precision.',markdown(bt),'','## Denver',markdown(pd.DataFrame(denver)),'','## Land-limited city rows', markdown(short),'','## Allocation checks',f'Rows: {len(checks)}; max area error pp*m²: {checks.area_error_pp_m2.max():.12g}; independent A0/A1 comparisons: {checks.independent_max_pp.notna().sum()}; max independent tract increment difference pp: {checks.independent_max_pp.max():.12g}.']
     (p/'result_tables.md').write_text('\n'.join(facts)+'\n')
     print('Wrote dictionaries, bridge/Denver/shortfall tables and result_tables.md')
 
