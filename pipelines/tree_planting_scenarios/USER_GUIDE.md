@@ -226,7 +226,7 @@ First build the block shares with `conda run -n invest python -I code/00e-block-
 |---|---|
 | `targets_pp` | One canopy target per pilot run, in percentage points |
 | `expected_cities`, `expected_rows` | Required input dimensions (73 and 14,424 for this pilot) |
-| `land_levels` (top level) | Pilot: A0, A-fill, A-0.25, A-0.5, A-0.75, A1 |
+| `land_levels` (top level) | Pilot: A0, A-fill, A-0.25, A1 (A-0.5 and A-0.75 dropped 2027-01-01; A-0.25 on hold for SI) |
 | `siting_rules` (top level) | uniform, LowFirst, floor, SVI-first |
 | `rules.percentile` | 99, unweighted linear percentile across all city rows; null disables this ceiling |
 | `rules.gain_cap_pp` | 15 pp; null disables the gain cap |
@@ -258,8 +258,8 @@ the unavailable rows. These totals therefore do not impute missing outcomes.
 ### Score an external allocation
 
 ```bash
-PYTHONPATH=.claude/worktrees/treeplant-rules/pipelines/tree_planting_scenarios \
-  python -m treeplant.pilot --config .claude/worktrees/treeplant-rules/pipelines/tree_planting_scenarios/configs/pilot_5pp.json \
+PYTHONPATH=pipelines/tree_planting_scenarios \
+  python -m treeplant.pilot --config pipelines/tree_planting_scenarios/configs/pilot_5pp.json \
   --allocation path/to/allocation.csv --land-level A1 --out path/to/new-output
 ```
 

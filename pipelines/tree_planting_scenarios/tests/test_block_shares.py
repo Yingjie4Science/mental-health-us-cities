@@ -5,7 +5,9 @@ import unittest
 
 import pandas as pd
 
-spec = importlib.util.spec_from_file_location('block_shares', Path('code/00e-block-pop-share.py'))
+# Repository root: tests/ -> tree_planting_scenarios/ -> pipelines/ -> root
+ROOT = Path(__file__).resolve().parents[3]
+spec = importlib.util.spec_from_file_location('block_shares', ROOT / 'code' / '00e-block-pop-share.py')
 blocks = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(blocks)
 

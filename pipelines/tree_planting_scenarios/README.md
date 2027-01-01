@@ -204,24 +204,36 @@ scipy 1.15. Use the same versions (or close ones) so the models load and predict
 
 `configs/pilot_5pp.json` enables the rules through its `rules` object. Without that
 object the legacy path, default config and numerical behavior are unchanged.
-Run from the project root, using the existing environment with pygam 0.10.1:
+Run from the repository root, in a Python environment with the packages in `requirements.txt`
+(pygam 0.10.1). The project's `invest` conda environment has no pygam and cannot run this tool.
 
 ```bash
-PYTHONPATH=.claude/worktrees/treeplant-rules/pipelines/tree_planting_scenarios \
-  python -m treeplant.run --config .claude/worktrees/treeplant-rules/pipelines/tree_planting_scenarios/configs/pilot_5pp.json
+PYTHONPATH=pipelines/tree_planting_scenarios \
+  python -m treeplant.run --config pipelines/tree_planting_scenarios/configs/pilot_5pp.json
 ```
 
 The pilot reads a local, keyed tract add-on, uses the single magnitude in `targets_pp` and checks `expected_cities` and `expected_rows`, and
-writes separate compressed tract results for six land levels, four siting rules
-and GAM a/b. The supplied pilot requests +5 pp across 73 cities. ACS total and adult populations use separate 2020 Census block shares, with in-city adults capped at the in-city total. The shared input bundle is read-only. It also writes city totals,
+writes separate compressed tract results for each land level in `land_levels`, four siting rules
+and GAM a/b. The default levels are A0, A-fill, A-0.25 and A1: A-0.5 and A-0.75 were dropped on
+2027-01-01 and A-0.25 is on hold as a possible SI item (project decision L1a). The code still accepts
+A-0.5 and A-0.75 if listed; the formal +5 pp run of 2026-12-30 included them. The supplied pilot requests +5 pp across 73 cities. ACS total and adult populations use separate 2020 Census block shares, with in-city adults capped at the in-city total. The shared input bundle is read-only. It also writes city totals,
 allocation checks against the independent E2 functions and a sequential bridge.
 The main response updates the net developed-land features, as in the original
 tool. `delta_ndvi_tcc_only` and `pd_cases_tcc_only` hold those features at baseline
 and are diagnostic outputs. See USER_GUIDE for options and external scoring.
 
+Two rule details that the scenario design text leaves open:
+
+- **City ceiling (`rules.percentile`, 99).** The 99th percentile of baseline tract canopy is unweighted
+  (each tract counts once, whatever its area) and is taken over all of the city's tract rows, including
+  tracts excluded from planting by the population thresholds (`np.percentile`, linear method).
+- **City target area.** The target is `targets_pp` / 100 times the whole city tract area
+  (`total_area_m2` summed over all of the city's tract rows, including excluded tracts and open water).
+  Planting goes only into tracts with headroom, so excluded tracts count toward the area but get no canopy.
+
 Tests (synthetic inputs and the METHODS four-tract worked example):
 
 ```bash
-PYTHONPATH=.claude/worktrees/treeplant-rules/pipelines/tree_planting_scenarios \
-  python -m unittest discover -s .claude/worktrees/treeplant-rules/pipelines/tree_planting_scenarios/tests -v
+PYTHONPATH=pipelines/tree_planting_scenarios \
+  python -m unittest discover -s pipelines/tree_planting_scenarios/tests -v
 ```

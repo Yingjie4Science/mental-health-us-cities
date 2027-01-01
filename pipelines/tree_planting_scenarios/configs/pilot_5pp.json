@@ -48,10 +48,9 @@
     "A0",
     "A-fill",
     "A-0.25",
-    "A-0.5",
-    "A-0.75",
     "A1"
   ],
+  "_land_levels_note": "A-0.5 and A-0.75 dropped 2027-01-01 (decision L1a); A-0.25 on hold for SI. The formal +5 pp run of 2026-12-30 also ran A-0.5 and A-0.75.",
   "siting_rules": [
     "uniform",
     "LowFirst",
