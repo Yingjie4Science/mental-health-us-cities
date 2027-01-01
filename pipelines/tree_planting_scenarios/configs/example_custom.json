@@ -1,0 +1,22 @@
+{
+  "data_dir": "${INVEST_SHARED_DRIVE}/invest-health/City500/TreePlanting_ScenarioTool_Data_20261227",
+  "output_dir": "outputs/example_custom",
+  "runs": ["study77"],
+  "targets_pp": [10],
+  "gam_versions": ["a"],
+  "strategies": [
+    "lowtcc",
+    {"name": "most_populous_first", "type": "ordered", "sort_by": [["tract_pop_worldpop", "desc"]]},
+    {"name": "grass_first_citywide", "type": "class_first"}
+  ],
+  "conversions": {
+    "grass_shrub_only": {
+      "cost_per_m2": {"71": 13.7, "52": 15.9},
+      "priority": "cost"
+    },
+    "with_wetlands": {
+      "cost_per_m2": {"71": 13.7, "21": 13.7, "52": 15.9, "81": 16.1, "82": 21.8, "31": 27.9, "90": 13.7, "95": 16.1},
+      "priority": [71, 21, 52, 81, 82, 31, 90, 95]
+    }
+  }
+}

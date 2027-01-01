@@ -11,7 +11,8 @@ invest-cities-mental-health/
 │   └── nature-visibility/ third-party green-view code (own license)
 ├── model/                 InVEST urban mental-health model + GUI (Python; see model/README.MD)
 ├── pipelines/
-│   └── urban_greening_targets/   scraper/extractor for city greening targets
+│   ├── urban_greening_targets/   scraper/extractor for city greening targets
+│   └── tree_planting_scenarios/  planting scenarios on the fitted city GAMs (land classes, strategies)
 ├── data/                  local working copy, git-ignored (see data/README.md)
 │   ├── derived/           tables computed by the Rmds (dir.desc)
 │   └── external/          collaborator material
@@ -54,6 +55,21 @@ contain machine-specific paths (`D:/`, `G:/`); they are kept as a record of how 
 inputs were built and are not needed to reproduce the current results.
 
 ## Nature Exposure
+
+## Tree Planting Scenarios
+
+`pipelines/tree_planting_scenarios/` reruns the planting -> NDVI -> depression-cases step from the fitted city GAMs and
+tract-level tables on the shared drive (no raster processing). In a JSON config you set the canopy targets, which NLCD
+classes can be converted and at what cost, and where the planting goes (lowest TCC first, most vulnerable (SVI) first,
+cheapest land class first, or your own ordering). It has its own Python environment because the saved GAMs need pygam:
+
+```bash
+cd pipelines/tree_planting_scenarios
+pip install -r requirements.txt
+python -m treeplant.run --config configs/default.json --out outputs/my_run
+```
+
+See `pipelines/tree_planting_scenarios/USER_GUIDE.md` for a step-by-step guide and `pipelines/tree_planting_scenarios/README.md` for the method and all options.
 
 ## Urban Greening Targets (CLI Pipeline)
 
