@@ -2,32 +2,15 @@
 
 Written 2026-12-12; **allocation design revised 2026-12-14 (§3: land access × siting rule × magnitude)**. This file records the scenario-design decisions and the reasoning the
 manuscript will need, with draft Methods text. It follows the greening-scenario review
-(`docs/reviews/greening-scenarios/SYNTHESIS_greening_scenarios.md`) and the decision log
-(`docs/reviews/greening-scenarios/DECISIONS_greening_scenarios_zh.md`).
+(`docs/archive/reviews-greening-scenarios/SYNTHESIS_greening_scenarios.md`) and the decision log
+(`docs/archive/reviews-greening-scenarios/DECISIONS_greening_scenarios_zh.md`).
 
-**Chinese summary:** [SCENARIOS_brief_zh.md](SCENARIOS_brief_zh.md) (2026-12-17), a short overview of the current design.
+**Chinese summary:** [scenario_brief_zh.md](scenario_brief_zh.md) (2026-12-17), a short overview of the current design.
 
 **Evidence labels.** ✓ = primary source checked by us. (R) = reported by a reviewer with a
 source link, not re-checked. Numbers from model runs are provisional until the next re-run.
 
-**Decision status**
-
-| Item | Status |
-|---|---|
-| Headline magnitude: absolute +5 pp of city canopy | Agreed 2026-12-12; **2026-12-18: +5 pp is also the pilot run** (run and checked first; +10/15/20, the 95th-percentile ceiling and +50 pp follow) |
-| Compare allocation arms at equal added canopy area per city | Agreed 2026-12-12 |
-| **An allocation = land access × siting rule × magnitude (§3.1, §3.6)**. V1 and V2 are no longer separate scenarios; they are the two ends of the land-access dimension | **Decided 2026-12-14** (after the Codex M2/V2 review). Supersedes M8 (class 22 as fill-in only) |
-| Land-access levels: A0 open land only, A-fill, A-α (α = 0.25, 0.5, 0.75 of class-22 room), A1 full access | Decided 2026-12-14 |
-| Magnitudes +5 pp (main), +10, +15, +20 pp, reported together for land access | Decided 2026-12-14 (ladder no longer SI-only) |
-| City canopy ceiling: 99th percentile of tract baseline canopy (95th as sensitivity) | Agreed 2026-12-12 (re-run request) |
-| Per-tract gain cap: 15 pp | Agreed 2026-12-12 (re-run request) |
-| Allocation arms (§3.3) | Agreed 2026-12-12; **revised 2026-12-14**: 1 uniform, 2 LowFirst, 3 floor-raising, 4 SVI-first (formerly variant 4b), 5 max gain (benchmark; **on hold 2026-12-18**, decide at the end whether to run it). **The prevalence-based need arm was deleted 2026-12-14** (not even in SI) |
-| Within-tract placement rule (§3.2) | **Revised 2026-12-14: open land first, class 22 only for the remainder (option C).** Proportional (the 12-12 choice) and cheapest-first are sensitivities |
-| Plantable open classes (§3.1c) | **Decided 2026-12-15**: barren land (31) kept, no drop-31 sensitivity (12-16); shrub and grassland (52, 71) not plantable in the arid cities (EPA Level I ecoregion 10, North American Deserts: 10 cities, verified 2026-12-15, the nine plus Boise), kept as sensitivity; PAD-US GAP 1–2 overlay as a check, promoted to a main-run rule for all cities if any city has ≥ 5% of its open room in GAP 1–2 (re-run 1-8) |
-| Practical-land ceiling (30/50/70% of eligible land) | Deferred |
-| Time: static "at maturity" main analysis plus delivery-horizon table (§4) | Provisionally agreed |
-| Health endpoint and monetisation (§5) | Decided 2026-12-12: main text uses the model's lifetime-diagnosed prevalence endpoint, PV costs and cost per lifetime case averted (unmonetised). Past-year MDE, DALYs, BCR and NPV are SI sensitivity analyses (§5.1) |
-| Setting-based planting costs | Open; delegated to Codex task E |
+Decisions are recorded in [DECISIONS.md](../DECISIONS.md).
 
 ---
 
@@ -43,7 +26,7 @@ source link, not re-checked. Numbers from model runs are provisional until the n
 | Land access α | Share of class-22 room that may be planted, 0 ≤ α ≤ 1. Eligible land o_i(α) = o_i^O + α·o_i^22. α is a share of land, **not** a tenure policy; it stands in for the unknown part of class 22 that is street right-of-way or a willing yard (§3.1) |
 | Headroom h_i(α) | max(0, min(o_i(α), C99 − c_i, 15)), in pp. C99 = the city's 99th percentile of tract baseline canopy; 15 = the per-tract gain cap. A tract already at or above C99 gets h_i = 0 and keeps its baseline value in the GAM. A practical-land ceiling (deferred) would multiply o_i by 0.3/0.5/0.7 |
 | Added canopy x_i | Pp of tract area added to tract i under a scenario, 0 ≤ x_i ≤ h_i(α); split into x_i^O (open land) and x_i^22 (class 22) by the within-tract rule (§3.2) |
-| City target | City area-weighted canopy + m pp, m ∈ {5, 10, 15, 20}; +5 pp is the main case |
+| City target | City area-weighted canopy + m pp, m ∈ {5, 10, 15}; +5 pp is the main case (+20 pp dropped 2027-01-01) |
 | Q | Added canopy area for the city: Q = min(m/100 × Σ A_i, Σ A_i h_i(α)). Every arm at the same land level adds exactly Q, so arms differ only in where Q goes. Cities with Σ A_i h_i(α) < m/100 × Σ A_i report a shortfall |
 | Exposure and outcome | Tract ΔNDVI from the city TCC→NDVI GAM, applied to the tract's adult population (Census-calibrated) and its baseline prevalence p_i |
 
@@ -51,7 +34,9 @@ Tracts partly inside a city enter with the area and the population inside the bo
 population shares come from 2020 Census block counts (P.L. 94-171; total population P1, adults P3;
 blocks assigned to the city by their place code) and are applied to the ACS 2018–2022 tract totals;
 in-city adults are capped at the in-city total. (Updated 2026-12-30; replaces the WorldPop and area
-shares of the re-run request. Record: `docs/tasks/reports/T-TPpop_review.md`.)
+shares of the re-run request. Record: `docs/tasks/reports/T-TPpop_review.md`.) The population
+threshold for excluding tracts (< 50, or < 500 for special-use 98xx tracts) uses the same in-city
+population (decided 2027-01-01).
 
 ---
 
@@ -121,20 +106,22 @@ be varied together; neither can be read on its own.
 |---|---|---|
 | **A0 Open land only** | α = 0 (former V1) | Land the city can plant directly: parks, lawns, verges on open land, vacant land |
 | **A-fill City fill-in** | α = 0 if open land can supply Q; otherwise all tracts first use h_i(0), and the remainder Q − Σ A_i h_i(0) is allocated over the extra room h_i(1) − h_i(0) with the same siting rule (floor-raising resumes from the updated canopy) | Residential land only where the city cannot reach the target without it |
-| **A-α Partial access** | α ∈ {0.25, 0.5, 0.75} in every tract | Only part of class 22 is realistically plantable: street right-of-way, yards whose owners take part |
+| **A-α Partial access** | α ∈ {0.25, 0.5, 0.75} in every tract. *2027-01-01 (DECISIONS L1a): 0.5 and 0.75 dropped; 0.25 on hold for SI; main scenario is A0; A1 kept as the upper bound* | Only part of class 22 is realistically plantable: street right-of-way, yards whose owners take part |
 | **A1 Full access** | α = 1 (former V2) | Upper bound |
 
 Why a curve in α rather than two masks: the split of class 22 between private yards and public
 right-of-way cannot be identified from current data (42%–89% private across three test cities;
 task I), and resident uptake is unknown. Reporting results along α shows how much each
-conclusion depends on that unknown instead of assuming a value. The text never equates an α
-level with a tenure policy.
+conclusion depends on that unknown instead of assuming a value. *Rule revised 2027-01-01 (DECISIONS W1):* the text may say that 25% access is, in scale, roughly the street right-of-way
+within residential land plus a few yards, but the same sentence must give the basis (street
+right-of-way is 11%–58% of residential land in Washington, San Francisco and Boston; task I) and
+state that this compares scale only and does not show that such a policy is feasible.
 
 ### 3.1c Land-class history: every class that has ever been plantable
 
 Compiled 2026-12-14 from the model run logs and result files on the shared drive
 (`City500/…/log_*.txt`, `area_nlcd*_m2` columns) and the decision records
-(`docs/methods/METHODS_scenarios.md` §1, §6; re-run request 0-3, 1-1; `REVIEW_AG_claude.md`).
+(`docs/archive/METHODS_scenarios.md` §1, §6; re-run request 0-3, 1-1; `REVIEW_AG_claude.md`).
 
 **Run periods.** (a) 2026-05-27 to 06-04, first runs (`Cost_NDVI_Test_20pct`,
 `Cost_NDVI_TCCAdjusted_20pct/30pct`): the log rule is "convertible pixels: all non-forest/water",
@@ -163,7 +150,7 @@ V1 log "22/23/24 not convertible"; V2 log "23/24 not convertible; 22 convertible
 **Interim data.** `PopFix_20261110`, used for every preview in this file, is period (b): it
 still counts 81, 82, 90 and 95 as plantable. The next run removes them (re-run request 1-1).
 
-**Land-class decisions of 2026-12-15** (analysis: `docs/tasks/reports/ANALYSIS_land_31_arid5271_2026-12-15.md`).
+**Land-class decisions of 2026-12-15** (analysis: `docs/evidence/ANALYSIS_land_31_arid5271.md`).
 (1) Barren land (31) stays plantable, with no drop-31 sensitivity analysis (decided 2026-12-16). (2) Shrub and
 grassland (52, 71) are not plantable in the arid cities, defined as study cities in EPA Level I
 ecoregion 10 (North American Deserts). By area of each city's tracts (verified 2026-12-15,
@@ -207,6 +194,14 @@ benefit (`docs/tasks/reports/T-GAMcheck_review.md`). **Decided 2026-12-12:** A i
 sensitivity and in the fixed-budget experiment. **Revised 2026-12-14:** C in the main analysis,
 because once class 22 is a land-access level, proportional placement would plant yards in tracts
 that still have open land. A and B become sensitivities. With α = 0 (A0), A and C are identical.
+
+**No priority among the four open-land classes (DECISIONS D4e, 2027-01-01).** Within open land, the
+increment is split across 21, 31, 52 and 71 in proportion to each class's net plantable area (52 and 71
+are not plantable in the ten desert cities, M10). Reasons for Methods: a price ranking would let the
+uncertain unit costs decide where trees go; a modelled-gain ranking would follow the GAM's land-class
+terms (class 21 gives about 40% of the ΔNDVI of 31/52/71 for the same +5 pp) rather than observed
+benefit; and NLCD 21 includes large-lot single-family housing as well as parks, so ranking it first or
+last would not map onto public versus private land.
 
 ### 3.3 Siting rules (dimension B): the arms
 

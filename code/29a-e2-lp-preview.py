@@ -1,7 +1,7 @@
 """E2 'least residential land' preview at +5 pp on the interim PopFix run.
 
 For each study city and each pre-declared distributional standard, solve the
-linear programme of docs/manuscript/METHODS_scenario_design.md section 3.6:
+linear programme of docs/design/scenario_design.md section 3.6:
 the smallest share of the city's added canopy that must go on NLCD class 22
 (Developed, Low Intensity) to meet the target and the standard. Canopy and
 land only; no health model and no costs.

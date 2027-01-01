@@ -18,11 +18,17 @@ invest-cities-mental-health/
 ├── results/
 │   ├── tables/            final tables, tracked (2026-07_june-run/ = old relative-% run)
 │   └── figures/           figures written by the Rmds (dir.figures), git-ignored
-├── docs/
-│   ├── methods/           methods notes and QA logs (tracked)
-│   ├── images/            illustrations
-│   ├── manuscript/        drafts, git-ignored (repo is public)
-│   └── reviews/           AI review prompts, reports and syntheses, git-ignored
+├── docs/                  internal by default; see docs/README.md for the entry point
+│   ├── README.md          start here: question, design, current results, where to look
+│   ├── DECISIONS.md       the single decision register
+│   ├── STATUS.md          what is happening now, rewritten each time
+│   ├── design/            scenario design, analysis plan, study sample (2 files tracked)
+│   ├── manuscript/        framing and references, git-ignored (repo is public)
+│   ├── evidence/          background investigations, git-ignored
+│   ├── collab/            correspondence with the modelling collaborator, git-ignored
+│   ├── tasks/             task briefs, reports, reviews and run logs, git-ignored
+│   ├── archive/           superseded documents, git-ignored
+│   └── images/            illustrations
 ├── environment.yml        Python environment
 └── .Renviron.example      template for the shared-drive path
 ```

@@ -6,14 +6,23 @@ OR 0.931 per 0.1 NDVI (Liu 2023) → averted lifetime-diagnosed cases among adul
 cost by NLCD class. A collaborating modeller runs the InVEST-based model; we design scenarios,
 check results and write.
 
-Key files (all under `docs/`, which is git-ignored):
-- Scenario design: `docs/manuscript/METHODS_scenario_design.md`; Chinese summary
-  `docs/manuscript/SCENARIOS_brief_zh.md`
-- Decisions: `docs/manuscript/MANUSCRIPT_methods.md` (M1–M10),
-  `docs/reviews/greening-scenarios/DECISIONS_greening_scenarios_zh.md`
-- Status and logs: `docs/tasks/STATUS_2026-12-12.md`, `docs/tasks/reports/RUN_LOG.md`
+Key files (under `docs/`, which is git-ignored apart from `images/` and two design notes).
+**Read `docs/README.md` first** — it is the entry point and says where everything lives.
+- Decisions, all of them: `docs/DECISIONS.md`. A decision is recorded once, here. Add a row or
+  mark the old row superseded, then update the design file it affects.
+- Current state: `docs/STATUS.md` (rewritten each time, never appended to).
+- Scenario design: `docs/design/scenario_design.md`; Chinese summary
+  `docs/design/scenario_brief_zh.md`. Analysis per result: `docs/design/analysis_plan.md`.
+  Which cities and why: `docs/design/study_sample.md`.
+- Manuscript argument: `docs/manuscript/framing.md`
+- Task briefs `docs/tasks/CODEX_*.md`; reports and reviews `docs/tasks/reports/` with
+  `INDEX.md`; runs `docs/tasks/reports/RUN_LOG.md`
 - Data rules and keys: `docs/tasks/CODEX_00_overview.md`
-- Re-run request to the modeller: `docs/tasks/RERUN_request_*.md`
+- To the modelling collaborator: the message draft in `docs/collab/`
+- Superseded documents: `docs/archive/` (nothing is deleted; each file says what replaced it)
+
+Filenames carry no dates; the date goes in a "Last updated" line inside the file. Only archived
+snapshots and sent messages keep a date in the name.
 
 ## Rules for every agent
 

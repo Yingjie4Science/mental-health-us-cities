@@ -14,7 +14,7 @@ adult depression in 73 US cities. You check work you did not do.
 - Distributional standards, within-city SVI quartiles, area-weighted gains: S1 Q4 gain ≥ Q4 gain
   under LowFirst with full class-22 access; S2 Q4 gain ≥ k × city mean, k = 1, 1.5, 2; S3 signed
   Q1 − Q4 gap ≤ γ × baseline gap (absolute gap reported too). A solution meeting S3 only by
-  lowering Q1 must be flagged. Details: `docs/manuscript/METHODS_scenario_design.md` §3.6.
+  lowering Q1 must be flagged. Details: `docs/design/scenario_design.md` §3.6.
 - Class 22 is mostly private yards; opening it is a land-access assumption, not a tenure policy.
 
 ## What to check

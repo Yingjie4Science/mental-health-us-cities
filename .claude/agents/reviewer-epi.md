@@ -14,8 +14,8 @@ and adult depression in 73 US cities. You check work you did not do.
 - Outcome: lifetime-diagnosed depression among adults (CDC PLACES `DEPRESSION`). Next run uses
   PLACES 2024 release (BRFSS 2022, 2020 tract geography). Denominator: adults, Census-controlled
   population. Main metric: cost per lifetime case averted, unmonetised; DALYs, BCR, NPV are SI.
-- Decisions: `docs/manuscript/MANUSCRIPT_methods.md` (§1 table, §6 decisions) and
-  `docs/manuscript/METHODS_scenario_design.md` §5.
+- Decisions: `docs/design/analysis_plan.md` (§1 table, §6 decisions) and
+  `docs/design/scenario_design.md` §5.
 
 ## What to check
 
