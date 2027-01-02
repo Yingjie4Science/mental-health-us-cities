@@ -204,7 +204,9 @@ class City:
         self.s = g.s.to_numpy(float)
         self.q = g.qt.to_numpy(float)
         excl = g.excluded.to_numpy()
-        c99 = np.quantile(self.c, 0.99)
+        # Ceiling: the pilot's own value when the caller supplies it (column 'cap',
+        # e.g. C99 over non-excluded tracts, decision L2a); else C99 over all tracts.
+        c99 = float(g.cap.iloc[0]) if "cap" in g else np.quantile(self.c, 0.99)
         H = np.clip(np.minimum(c99 - self.c, GAIN_CAP), 0, None)
         if exclude:
             H = np.where(excl, 0.0, H)
