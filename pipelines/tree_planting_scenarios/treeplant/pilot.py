@@ -25,6 +25,13 @@ def joined(data, cfg):
     frame = base.merge(addon, on=KEYS, how='inner', validate='one_to_one')
     if len(frame) != len(addon):
         raise ValueError('addon keys do not all occur in input bundle')
+    eco_csv = cfg['rules'].get('ecoregion_csv')
+    if eco_csv:
+        eco = pd.read_csv(expand(eco_csv), dtype={'city_geoid': str})
+        if eco.city_geoid.duplicated().any() or not frame.city.isin(eco.city_geoid).all():
+            raise ValueError('ecoregion_csv must have one row for every city')
+        frame = frame.merge(eco[['city_geoid', 'main_L1']].rename(columns={'city_geoid': 'city'}),
+                            on='city', how='left', validate='many_to_one')
     return frame.sort_values(KEYS).reset_index(drop=True)
 
 def city_summary(df, alloc, city, level, rule, ver):
@@ -128,7 +135,9 @@ def run(cfg, allocation_path=None, land_level='A1'):
                     assert (df.loc[valid,'baseline_cases']<=df.loc[valid,'adult_pop']+1e-7).all()
                     assert (df.loc[valid,'pd_cases']<=df.loc[valid,'census_pop']+1e-7).all()
                     if level=='A0': assert df.add_22_pp.abs().max()<1e-8
-                    if bool(f.arid_city.iloc[0]): assert df[['add_52_pp','add_71_pp']].abs().to_numpy().max()<1e-8
+                    allowed=set(f.plantable_open_classes.iloc[0].split(','))
+                    for k in ('21','31','52','71'):
+                        if k not in allowed: assert df[f'add_{k}_pp'].abs().max()<1e-8
                     parts.setdefault((level,rule,ver),[]).append(df)
                     cities.append(city_summary(df,alloc,city,level,rule,ver))
         if external is None:

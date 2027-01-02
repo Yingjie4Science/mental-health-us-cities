@@ -233,6 +233,17 @@ Two rule details that the scenario design text leaves open:
   (`total_area_m2` summed over all of the city's tract rows, including excluded tracts and NLCD 11 (open water)).
   Planting goes only into tracts with headroom, so excluded tracts count toward the area but get no canopy.
 
+These two details are the defaults. Three options added on 2027-01-02 change them, and the
+`configs/pilot_5pp_land3_*.json` configs switch them on (defaults keep the 2026-12-30 behaviour):
+
+| option | values | effect |
+|---|---|---|
+| `rules.ecoregion_csv` + `rules.ecoregion_open_classes` | CSV with `city_geoid`, `main_L1`; map of EPA Level I name → open classes | open-land classes by ecoregion, e.g. `{"MEDITERRANEAN CALIFORNIA": [21, 31]}` (decision M10c) |
+| `rules.area_basis` | `whole_tract` (default) or `in_city` | `in_city` weights each tract by `total_area_m2` × `area_share_in_city` for the target, allocation, shortfall and cost; rooms and increments stay in pp (decision AB1). The whole-tract area is kept in `total_area_m2_whole` |
+| `rules.percentile_basis` | `all` (default) or `non_excluded` | the city ceiling percentile over tracts not excluded from planting, still unweighted (decision L2a) |
+
+`tools/compare_land3.py` checks the outputs of such a run and compares them with the 2026-12-30 run.
+
 Tests (synthetic inputs and the METHODS four-tract worked example):
 
 ```bash
