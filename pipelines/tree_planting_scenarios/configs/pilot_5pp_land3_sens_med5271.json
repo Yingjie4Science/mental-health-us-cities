@@ -1,0 +1,84 @@
+{
+  "data_dir": "${INVEST_SHARED_DRIVE}/invest-health/City500/TreePlanting_ScenarioTool_Data_20261227",
+  "output_dir": "docs/tasks/coordination/TPland3/sens_med5271",
+  "runs": [
+    "study77"
+  ],
+  "targets_pp": [
+    5
+  ],
+  "gam_versions": [
+    "a",
+    "b"
+  ],
+  "tcc_cap": true,
+  "min_tracts": 5,
+  "write_tract_files": true,
+  "strategies": [
+    "lowtcc",
+    "svi_high",
+    "lowcost"
+  ],
+  "conversions": {
+    "V1": {
+      "cost_per_m2": {
+        "71": 13.7,
+        "21": 13.7,
+        "52": 15.9,
+        "81": 16.1,
+        "82": 21.8,
+        "31": 27.9
+      },
+      "priority": "cost"
+    },
+    "V2": {
+      "cost_per_m2": {
+        "71": 13.7,
+        "21": 13.7,
+        "52": 15.9,
+        "81": 16.1,
+        "82": 21.8,
+        "31": 27.9,
+        "22": 41.1
+      },
+      "priority": "cost"
+    }
+  },
+  "land_levels": [
+    "A0",
+    "A-fill",
+    "A1"
+  ],
+  "siting_rules": [
+    "uniform",
+    "LowFirst",
+    "floor",
+    "SVI-first"
+  ],
+  "rules": {
+    "addon": "data/derived/treeplant_tract_addon.csv",
+    "percentile": 99,
+    "gain_cap_pp": 15,
+    "exclusion_basis": "in_city",
+    "apply_exclusions": true,
+    "use_desert_classes": true,
+    "exclude_zero_response_cost": true,
+    "health_population": "adults",
+    "prevalence_source": "places2024",
+    "independent_code": "code/29a-e2-lp-preview.py",
+    "gdp": "data/derived/city_gdp_2024.csv",
+    "city_output": null,
+    "ecoregion_csv": "data/derived/study_cities_ecoregion.csv",
+    "ecoregion_open_classes": {
+      "NORTH AMERICAN DESERTS": [
+        21,
+        31
+      ]
+    },
+    "area_basis": "in_city",
+    "percentile_basis": "non_excluded"
+  },
+  "expected_cities": 73,
+  "expected_rows": 14424,
+  "_note": "Sensitivity of M10c: 52/71 plantable in the Mediterranean cities (AB1 and L2a kept; desert rule kept). Land rules decided 2027-01-02: M10c (no 52 Shrub/Scrub or 71 Grassland/Herbaceous in the 15 Mediterranean California cities, as in the ten desert cities), AB1 (in-city tract area for target, allocation, shortfall, cost), L2a (C99 over non-excluded tracts, unweighted). Same inputs and block-population release (IM3) as pilot5_final."
+}

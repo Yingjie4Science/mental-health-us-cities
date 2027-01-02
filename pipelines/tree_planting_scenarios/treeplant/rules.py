@@ -31,6 +31,17 @@ def prepare(tracts, options=None):
     Required add-on fields: census_pop, adult_pop, census_pop_whole,
     prevalence_2024, arid_city, svi_rpl_themes. Whole-tract population is only
     needed for the whole_tract exclusion basis. No unknown population is filled.
+
+    Options added 2027-01-02 (defaults keep the 2026-12-30 behaviour):
+    - ecoregion_open_classes: {EPA Level I name: [open classes]}, applied when the
+      frame has a `main_L1` column (decision M10c: Mediterranean California -> [21, 31]).
+    - area_basis: 'whole_tract' (default) or 'in_city' (decision AB1). With 'in_city',
+      `total_area_m2` becomes tract area x `area_share_in_city`, so the target, the
+      allocation weights, shortfall and cost use in-city area; rooms, headroom and
+      increments stay in pp of the tract (same land-class mix assumed in the city part).
+      The whole-tract area is kept in `total_area_m2_whole`.
+    - percentile_basis: 'all' (default) or 'non_excluded' (decision L2a): the city
+      ceiling is the unweighted percentile over tracts not excluded from planting.
     """
     opts = _options(options)
     f = tracts.copy().reset_index(drop=True)
@@ -44,6 +55,13 @@ def prepare(tracts, options=None):
     classes = [int(k) for k in opts.get('open_classes', [21, 31, 52, 71])]
     if opts.get('use_desert_classes', True) and 'arid_city' in f and _bool(f.arid_city).any():
         classes = [int(k) for k in opts.get('desert_open_classes', [21, 31])]
+    eco = opts.get('ecoregion_open_classes') or {}
+    if eco and 'main_L1' in f:
+        region = f.main_L1.dropna().unique()
+        if len(region) > 1:
+            raise ValueError('one city must have one main_L1 ecoregion')
+        if len(region) and str(region[0]) in eco:
+            classes = [int(k) for k in eco[str(region[0])]]
     classes = [int(k) for k in opts.get('city_open_classes', {}).get(str(f.city.iloc[0]), classes)]
     if not set(classes) <= {21, 31, 52, 71} or len(set(classes)) != len(classes):
         raise ValueError('open_classes must be a unique subset of NLCD 21/31/52/71')
@@ -54,14 +72,26 @@ def prepare(tracts, options=None):
         f[f'room_{k}_pp'] = np.maximum(net, 0) / a * 100
     f['room_open_pp'] = f[[f'room_{k}_pp' for k in classes]].sum(axis=1) if classes else 0.
     f['plantable_open_classes'] = ','.join(map(str, classes))
+    # Rooms above are pp of the whole tract; only now may the area weight change.
+    area_basis = opts.get('area_basis', 'whole_tract')
+    f['total_area_m2_whole'] = a
+    if area_basis == 'in_city':
+        share = f.area_share_in_city.to_numpy(float)
+        if not (np.isfinite(share).all() and (share > 0).all() and (share <= 1 + 1e-9).all()):
+            raise ValueError('area_share_in_city must be in (0, 1] for area_basis in_city')
+        f['total_area_m2'] = a * np.minimum(share, 1.)
+    elif area_basis != 'whole_tract':
+        raise ValueError('area_basis must be whole_tract or in_city')
+    f['area_basis'] = area_basis
     pct = opts.get('percentile', 99.)
     if pct is not None and not 0 <= float(pct) <= 100:
         raise ValueError('percentile must be in [0,100] or null')
-    cap = float(np.percentile(c, float(pct), method='linear')) if pct is not None else 100.
+    pct_basis = opts.get('percentile_basis', 'all')
+    if pct_basis not in ('all', 'non_excluded'):
+        raise ValueError('percentile_basis must be all or non_excluded')
     gain_cap = opts.get('gain_cap_pp', 15.)
     if gain_cap is not None and (not np.isfinite(gain_cap) or gain_cap < 0):
         raise ValueError('gain_cap_pp must be nonnegative or null')
-    f['cap_value_used'] = cap
     f['gain_cap_pp'] = float(gain_cap) if gain_cap is not None else np.inf
     basis = opts.get('exclusion_basis', 'in_city')
     if basis not in ('in_city', 'whole_tract'):
@@ -81,6 +111,10 @@ def prepare(tracts, options=None):
         f['exclusion_reason'] = ''
     f['excluded_from_planting'] = excluded
     f['exclusion_basis'] = basis
+    ref = c[~excluded] if pct_basis == 'non_excluded' and (~excluded).any() else c
+    # A city with every tract excluded has zero headroom anyway; its ceiling then uses all tracts.
+    f['cap_value_used'] = float(np.percentile(ref, float(pct), method='linear')) if pct is not None else 100.
+    f['percentile_basis'] = pct_basis
     f.attrs['open_classes'] = classes
     return f
 
